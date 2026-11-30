@@ -1,0 +1,497 @@
+{
+  "info": {
+    "name": "Travulaa API",
+    "description": "Complete API collection for Travulaa Travel Booking Platform\n\n## Test Accounts:\n- Admin: admin@travulaa.com / password123\n- Customer: john.doe@example.com / password123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "travulaa-api-v1"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Signup - Register New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.environment.set('authToken', jsonData.data.token);",
+                  "        pm.environment.set('userId', jsonData.data.userId);",
+                  "        console.log('Token saved:', jsonData.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"email\": \"test.user@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+919876543299\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "signup"]
+            },
+            "description": "Register a new user account.\n\n**Request Body:**\n- firstName (required)\n- lastName (required)\n- email (required, unique)\n- password (required, min 6 chars)\n- phone (optional)"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Get JWT Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.environment.set('authToken', jsonData.data.token);",
+                  "        pm.environment.set('userId', jsonData.data.userId);",
+                  "        pm.environment.set('userRole', jsonData.data.role);",
+                  "        console.log('Login successful! Token saved.');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@travulaa.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password to get JWT token.\n\n**Test Accounts:**\n- Admin: admin@travulaa.com / password123\n- Customer: john.doe@example.com / password123"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Customer Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.environment.set('authToken', jsonData.data.token);",
+                  "        pm.environment.set('userId', jsonData.data.userId);",
+                  "        pm.environment.set('userRole', jsonData.data.role);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login as a customer user."
+          },
+          "response": []
+        }
+      ],
+      "description": "Authentication endpoints for user signup and login."
+    },
+    {
+      "name": "Trips",
+      "item": [
+        {
+          "name": "Get All Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips"]
+            },
+            "description": "Get all available trips with pagination.\n\nReturns 24 pre-loaded trips across 5 categories."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Trip by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "1"]
+            },
+            "description": "Get detailed information about a specific trip by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Trip by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/slug/manali-adventure-trek",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "slug", "manali-adventure-trek"]
+            },
+            "description": "Get trip details using SEO-friendly slug.\n\nExample slugs:\n- manali-adventure-trek\n- dubai-luxury-escape\n- maldives-beach-paradise"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Featured Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/featured",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "featured"]
+            },
+            "description": "Get all featured trips for homepage display."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/search?q=manali",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "manali",
+                  "description": "Search query"
+                }
+              ]
+            },
+            "description": "Search trips by name or destination.\n\nQuery parameter: q (search term)"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Trips by Type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/filter/type?type=ADVENTURE",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "filter", "type"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "ADVENTURE",
+                  "description": "Trip type: ADVENTURE, BEACH, CULTURAL, LUXURY, NATURE"
+                }
+              ]
+            },
+            "description": "Filter trips by type.\n\nAvailable types:\n- ADVENTURE\n- BEACH\n- CULTURAL\n- LUXURY\n- NATURE"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Trips by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/filter/category/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "filter", "category", "1"]
+            },
+            "description": "Filter trips by category ID.\n\nCategory IDs:\n- 1: Adventure\n- 2: Beach\n- 3: Cultural\n- 4: Luxury\n- 5: Nature"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Trips by Price Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/filter/price?minPrice=10000&maxPrice=50000",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "filter", "price"],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "10000",
+                  "description": "Minimum price"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "50000",
+                  "description": "Maximum price"
+                }
+              ]
+            },
+            "description": "Filter trips by price range.\n\nQuery parameters:\n- minPrice (optional)\n- maxPrice (optional)"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Dubai Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/search?q=dubai",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "dubai"
+                }
+              ]
+            },
+            "description": "Example: Search for Dubai trips"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Maldives Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/search?q=maldives",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "maldives"
+                }
+              ]
+            },
+            "description": "Example: Search for Maldives trips"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Beach Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/filter/type?type=BEACH",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "filter", "type"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "BEACH"
+                }
+              ]
+            },
+            "description": "Example: Get all beach trips"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Budget Trips (Under 30k)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/filter/price?maxPrice=30000",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "filter", "price"],
+              "query": [
+                {
+                  "key": "maxPrice",
+                  "value": "30000"
+                }
+              ]
+            },
+            "description": "Example: Get trips under ₹30,000"
+          },
+          "response": []
+        }
+      ],
+      "description": "Trip management endpoints for browsing, searching, and filtering trips."
+    },
+    {
+      "name": "Examples - Complete Flows",
+      "item": [
+        {
+          "name": "1. New User Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Priya\",\n  \"lastName\": \"Gupta\",\n  \"email\": \"priya.gupta@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+919876543250\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "signup"]
+            },
+            "description": "Complete flow: Register a new user and get JWT token automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Login and Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Step 1: Login to get token\nStep 2: Use token to access protected endpoints\nStep 3: Search trips"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Browse All Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips"]
+            },
+            "description": "Browse all 24 available trips"
+          },
+          "response": []
+        },
+        {
+          "name": "4. View Trip Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "1"]
+            },
+            "description": "View detailed information about Trip ID 1"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Search for Adventure Trips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trips/search?q=adventure",
+              "host": ["{{baseUrl}}"],
+              "path": ["trips", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "adventure"
+                }
+              ]
+            },
+            "description": "Search for trips containing 'adventure'"
+          },
+          "response": []
+        }
+      ],
+      "description": "Complete example flows for common use cases."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userRole",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+
